@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <rect width="360" height="360" fill="#f2e8d5"/>
+  <rect x="10" y="10" width="340" height="340" fill="none" stroke="#b8a67e" stroke-width="3"/>
+  <line x1="52" y1="10" x2="52" y2="350" stroke="#b5524a" stroke-width="2"/>
+  <line x1="10" y1="90" x2="350" y2="90" stroke="#dcc9a3" stroke-width="2"/>
+  <line x1="10" y1="150" x2="350" y2="150" stroke="#dcc9a3" stroke-width="2"/>
+  <line x1="10" y1="210" x2="350" y2="210" stroke="#dcc9a3" stroke-width="2"/>
+  <line x1="10" y1="270" x2="350" y2="270" stroke="#dcc9a3" stroke-width="2"/>
+  <text x="80" y="72" fill="#43331f" font-family="monospace" font-size="26" font-weight="bold">FILA Nº 360</text>
+  <text x="80" y="132" fill="#6b5636" font-family="monospace" font-size="21">lambda -&gt; [ ] [ ] [ ] -&gt; mu</text>
+  <rect x="80" y="168" width="34" height="34" fill="none" stroke="#43331f" stroke-width="3"/>
+  <rect x="126" y="168" width="34" height="34" fill="none" stroke="#43331f" stroke-width="3"/>
+  <rect x="172" y="168" width="34" height="34" fill="#4a6b2f"/>
+  <text x="232" y="194" fill="#b46a00" font-family="monospace" font-size="21" font-weight="bold">rho=2/3</text>
+  <text x="80" y="252" fill="#6b5636" font-family="monospace" font-size="19">L = lambda · W</text>
+  <text x="196" y="322" fill="#b5524a" font-family="monospace" font-size="30" font-weight="bold" text-anchor="middle">ARA 360</text>
+</svg>

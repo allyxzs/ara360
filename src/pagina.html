@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>ARA 360 — Teoria das Filas</title><style>
+body{background:#e9dfc9;color:#43331f;font-family:monospace;margin:0}
+.folha{max-width:820px;margin:24px auto;background:#f2e8d5;
+border:1px solid #b8a67e;border-left:3px solid #b5524a;padding:28px 40px}
+h1{font-size:22px;letter-spacing:2px;margin:0 0 4px}.sub{color:#6b5636}
+hr{border:0;border-top:1px solid #dcc9a3;margin:18px 0}
+label{display:inline-block;margin:0 18px 10px 0}
+input{font-family:monospace;font-size:16px;width:90px;background:transparent;
+border:0;border-bottom:2px dotted #6b5636;color:#43331f}
+button{font-family:monospace;font-weight:bold;letter-spacing:2px;cursor:pointer;
+background:transparent;color:#b5524a;border:2px solid #b5524a;padding:6px 18px}
+pre{background:#efe3c8;border:1px solid #dcc9a3;padding:14px;overflow-x:auto}
+img{max-width:100%;border:1px solid #dcc9a3}.rodape{color:#6b5636;font-size:13px}
+</style></head><body><div class="folha">
+<h1>FORMULÁRIO DE FILA — ARA 360</h1>
+<p class="sub">Teoria das filas em SQL · "Esperar, com fórmula." · via única</p><hr>
+<form id="f">
+<label>lambda (chegadas/h) <input name="lambda" value="2"></label>
+<label>mu (atend./h) <input name="mu" value="3"></label>
+<label>c (atendentes) <input name="c" value="3"></label>
+<button>CALCULAR</button></form>
+<pre id="saida">preencha e calcule — os números vêm de consultas SQL (SQLite).</pre>
+<hr><img src="/api/grafico.svg" alt="W explodindo com rho e pi_n">
+<p class="rodape">API: /api/fila?lambda=2&amp;mu=3&amp;c=3 · /api/grafico.svg ·
+núcleo em src/filas.sql (CTEs recursivas); este servidor só repassa.</p></div>
+<script>
+const f=x=>Number(x).toFixed(6);
+document.getElementById('f').addEventListener('submit',async e=>{
+e.preventDefault();
+const r=await fetch('/api/fila?'+new URLSearchParams(new FormData(e.target)));
+const d=await r.json(),s=document.getElementById('saida');
+if(!r.ok){s.textContent='erro '+r.status+': '+d.erro;return;}
+const m=d.mm1,g=d.erlang;
+s.textContent='M/M/1    rho='+f(m.rho)+'  p0='+f(m.p0)+'\n'+
+'         L='+f(m.l)+'  Lq='+f(m.lq)+'  W='+f(m.w)+'  Wq='+f(m.wq)+'\n'+
+'M/M/'+d.c+'    a='+f(g.a)+' erlangs  rho='+f(g.rho)+'\n'+
+'         Erlang B='+f(g.erlang_b)+'  Erlang C='+f(g.erlang_c)+'\n'+
+'         L='+f(g.l)+'  Lq='+f(g.lq)+'  W='+f(g.w)+'  Wq='+f(g.wq);});
+</script></body></html>

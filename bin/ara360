@@ -1,0 +1,99 @@
+#!/bin/sh
+# Lançador do ARA 360 — Teoria das Filas em SQL.
+# Fino de propósito: valida os números, monta a tabela params e
+# entrega o trabalho às consultas em src/*.sql via sqlite3.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+SQLITE=$(command -v sqlite3 || echo /usr/bin/sqlite3)
+
+ajuda() {
+    echo "ARA 360 — Teoria das Filas em SQL" >&2
+    echo "Uso: ./bin/ara360 <comando> [argumentos]" >&2
+    echo "Comandos:" >&2
+    echo "  --version              mostra a versão" >&2
+    echo "  demo                   demonstração determinística" >&2
+    echo "  mm1 [lambda mu]        M/M/1 e tabela pi_n (padrão 2 3)" >&2
+    echo "  erlang [lambda mu c]   Erlang B/C, M/M/c (padrão 2 1 3)" >&2
+    echo "  capacidade [lambda mu K]  M/M/1/K (padrão 2 3 5)" >&2
+    echo "  mg1 [lambda mu]        Pollaczek-Khinchine (padrão 2 3)" >&2
+    echo "  simula [lambda mu N]   eventos discretos, LCG (padrão 2 3 20000)" >&2
+    echo "  servidores [lambda mu] custo x nº de atendentes (padrão 8 3)" >&2
+    echo "  grafico                emite o grafico.svg (consulta SQL)" >&2
+    echo "  serve [--port 3600]    interface web em 127.0.0.1" >&2
+    exit 1
+}
+
+# numero positivo (inteiro ou decimal simples)
+positivo() {
+    case "$1" in
+        ''|*[!0-9.]*|*.*.*) return 1 ;;
+    esac
+    awk -v x="$1" 'BEGIN { exit !(x > 0) }'
+}
+inteiro() {
+    case "$1" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$1" -gt 0 ]
+}
+# menor A B  ->  A < B
+menor() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a < b) }'; }
+
+# roda_sql arquivo lambda mu c k n_sim
+roda_sql() {
+    {
+        echo "CREATE TEMP TABLE params(lambda REAL, mu REAL, c INT, k INT,"
+        echo "  es2 REAL, ca REAL, ce REAL, n_sim INT, semente INT);"
+        echo "INSERT INTO params VALUES($2, $3, $4, $5, 1.0 / ($3 * $3),"
+        echo "  10, 5, $6, 42);"
+        cat "$DIR/src/filas.sql"
+        cat "$DIR/src/$1"
+    } | "$SQLITE" -batch -noheader -list :memory:
+}
+
+COMANDO=${1:-}
+[ $# -gt 0 ] && shift
+case "$COMANDO" in
+    --version)
+        echo "ARA 360 1.0.0" ;;
+    demo)
+        roda_sql demo.sql 2 3 3 5 20000 ;;
+    mm1)
+        L=${1:-2}; M=${2:-3}
+        positivo "$L" && positivo "$M" && menor "$L" "$M" || ajuda
+        roda_sql mm1.sql "$L" "$M" 1 5 20000 ;;
+    erlang)
+        L=${1:-2}; M=${2:-1}; C=${3:-3}
+        positivo "$L" && positivo "$M" && inteiro "$C" || ajuda
+        # estabilidade do M/M/c: c > lambda/mu
+        awk -v l="$L" -v m="$M" -v c="$C" 'BEGIN { exit !(c > l / m) }' || ajuda
+        roda_sql erlang.sql "$L" "$M" "$C" 5 20000 ;;
+    capacidade)
+        L=${1:-2}; M=${2:-3}; K=${3:-5}
+        positivo "$L" && positivo "$M" && inteiro "$K" || ajuda
+        roda_sql capacidade.sql "$L" "$M" 1 "$K" 20000 ;;
+    mg1)
+        L=${1:-2}; M=${2:-3}
+        positivo "$L" && positivo "$M" && menor "$L" "$M" || ajuda
+        roda_sql mg1.sql "$L" "$M" 1 5 20000 ;;
+    simula)
+        L=${1:-2}; M=${2:-3}; N=${3:-20000}
+        positivo "$L" && positivo "$M" && menor "$L" "$M" && inteiro "$N" || ajuda
+        roda_sql simulacao.sql "$L" "$M" 1 5 "$N" ;;
+    servidores)
+        L=${1:-8}; M=${2:-3}
+        positivo "$L" && positivo "$M" || ajuda
+        roda_sql servidores.sql "$L" "$M" 1 5 20000 ;;
+    grafico)
+        roda_sql svg.sql 2 3 3 5 20000 ;;
+    serve)
+        PORTA=3600
+        if [ $# -eq 2 ] && [ "$1" = "--port" ]; then
+            PORTA=$2
+        elif [ $# -ne 0 ]; then
+            ajuda
+        fi
+        inteiro "$PORTA" && [ "$PORTA" -le 65535 ] || ajuda
+        exec python3 "$DIR/src/servidor.py" "$PORTA" ;;
+    *)
+        ajuda ;;
+esac
